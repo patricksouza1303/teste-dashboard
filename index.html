@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditoria de Fornecedor – GE080.F.01</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --muted:#636b7a; --line:#e2e5ea;
+  --brand:#1f4e8c; --brand-2:#e8eef7;
+  --ok:#1f7a4d; --ok-bg:#e3f3ea; --nc:#b3261e; --nc-bg:#fbe7e5; --na:#6b7280; --na-bg:#eef0f3;
+  --warn:#9a6700; --warn-bg:#fff4d6;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header.app{position:sticky;top:0;z-index:10;background:var(--brand);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header.app h1{font-size:16px;margin:0;font-weight:600}
+header.app .code{opacity:.75;font-size:12px}
+header.app .spacer{flex:1}
+header.app button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)}
+header.app button:hover{background:rgba(255,255,255,.25)}
+nav.tabs{display:flex;gap:4px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:48px;z-index:9;overflow-x:auto}
+nav.tabs button{border:0;background:none;padding:12px 14px;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);font-weight:500;white-space:nowrap}
+nav.tabs button.active{color:var(--brand);border-bottom-color:var(--brand)}
+nav.tabs .badge{display:inline-block;margin-left:6px;font-size:11px;background:var(--brand-2);color:var(--brand);border-radius:10px;padding:1px 7px}
+main{max-width:1100px;margin:0 auto;padding:20px}
+section.page{display:none} section.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 14px;color:var(--brand)}
+.hint{color:var(--muted);font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px 16px}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:760px){.c3,.c4,.c6,.c8{grid-column:span 12}}
+label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=date],select,textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid #cfd4dc;border-radius:6px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:60px}
+input:focus,select:focus,textarea:focus{outline:2px solid #9bb8e3;border-color:var(--brand)}
+button{font:inherit;cursor:pointer;border-radius:6px;padding:7px 12px;border:1px solid #cfd4dc;background:#fff;color:var(--ink)}
+button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+button.ghost{border-color:transparent;background:none;color:var(--muted)}
+button.danger{color:var(--nc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #cfd4dc;border-radius:20px;padding:5px 12px;cursor:pointer;user-select:none;background:#fff}
+.chip input{margin:0}
+.chip:has(input:checked){background:var(--brand-2);border-color:var(--brand);color:var(--brand);font-weight:600}
+table.edit{width:100%;border-collapse:collapse}
+table.edit th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}
+table.edit td{padding:4px 6px;vertical-align:top}
+table.edit td:last-child{width:36px}
+/* checklist */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .grow{flex:1}
+.progress{height:8px;background:var(--line);border-radius:4px;overflow:hidden;display:flex;min-width:200px}
+.progress span{display:block;height:100%}
+.chapter{margin:22px 0 8px;font-weight:600;color:var(--brand);font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+.q{background:#fff;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:10px}
+.q.SIM{border-left-color:var(--ok)}.q.NAO{border-left-color:var(--nc)}.q.NA{border-left-color:var(--na)}
+.q .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px;align-items:center}
+.tag{background:var(--brand-2);color:var(--brand);border-radius:4px;padding:1px 7px;font-weight:600}
+.q .crit{font-size:12.5px;color:var(--muted)}
+.q .text{font-weight:600;margin:2px 0 10px}
+.q .row{display:grid;grid-template-columns:auto 1fr 1fr;gap:12px}
+@media(max-width:760px){.q .row{grid-template-columns:1fr}}
+.answer{display:flex;gap:6px;align-items:flex-start}
+.answer button{min-width:62px;font-weight:600}
+.answer button.on.SIM{background:var(--ok);border-color:var(--ok);color:#fff}
+.answer button.on.NAO{background:var(--nc);border-color:var(--nc);color:#fff}
+.answer button.on.NA{background:var(--na);border-color:var(--na);color:#fff}
+.q .sub{display:flex;gap:8px;margin-top:8px}
+.q .sub input{max-width:180px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{border:1px solid var(--line);border-radius:8px;padding:12px}
+.stat .v{font-size:24px;font-weight:700}
+.stat .l{font-size:12px;color:var(--muted)}
+.verdict{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;font-size:13px}
+.verdict.s{background:var(--ok-bg);color:var(--ok)}.verdict.p{background:var(--warn-bg);color:var(--warn)}.verdict.i{background:var(--nc-bg);color:var(--nc)}.verdict.n{background:var(--na-bg);color:var(--na)}
+/* photos */
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.photo{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.photo img{width:100%;height:160px;object-fit:cover;display:block}
+.photo .p{padding:8px;display:flex;gap:6px}
+/* report */
+#report{background:#fff;border:1px solid var(--line);border-radius:10px;padding:36px 44px;color:#111}
+.r-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--brand);padding-bottom:10px;margin-bottom:18px}
+.r-head h1{font-size:20px;margin:0;color:var(--brand)}
+.r-head .doc{text-align:right;font-size:12px;color:var(--muted)}
+#report h2{font-size:15px;color:var(--brand);border-bottom:1px solid var(--line);padding-bottom:4px;margin:26px 0 10px}
+#report h3{font-size:13.5px;margin:16px 0 6px}
+table.r{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px}
+table.r th,table.r td{border:1px solid #d5d9df;padding:5px 8px;text-align:left;vertical-align:top}
+table.r th{background:#f1f3f6;font-weight:600;width:30%}
+table.r.list th{width:auto}
+.finding{border:1px solid #d5d9df;border-radius:6px;padding:10px 12px;margin-bottom:10px;break-inside:avoid;font-size:12.5px}
+.finding .ft{display:flex;justify-content:space-between;gap:10px;font-weight:600;margin-bottom:4px}
+.finding .lbl{font-weight:600;color:#444}
+.finding p{margin:3px 0 6px;white-space:pre-wrap}
+.st{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.st.SIM{background:var(--ok-bg);color:var(--ok)}.st.NAO{background:var(--nc-bg);color:var(--nc)}.st.NA{background:var(--na-bg);color:var(--na)}.st.P{background:var(--warn-bg);color:var(--warn)}
+.pending{color:var(--warn);font-style:italic}
+.r-photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.r-photos figure{margin:0;break-inside:avoid}.r-photos img{width:100%;max-height:260px;object-fit:contain;border:1px solid #ddd}
+.r-photos figcaption{font-size:11.5px;color:#555;margin-top:3px}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:30px}
+.sign div{border-top:1px solid #333;padding-top:4px;font-size:12px}
+.pre{white-space:pre-wrap}
+.chart-legend{display:flex;gap:14px;font-size:12px;margin-top:6px}
+.chart-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.toast{position:fixed;bottom:20px;right:20px;background:#1d2330;color:#fff;padding:10px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff}
+  header.app,nav.tabs,.no-print,section.page:not(#p-relatorio){display:none!important}
+  section#p-relatorio{display:block!important}
+  main{padding:0;max-width:none}
+  #report{border:0;padding:0}
+  #report h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>Auditoria de Fornecedor</h1><span class="code">GE080.F.01 · rev. 03 · RDC 665/2022</span>
+  <span class="spacer"></span>
+  <span id="saved" class="code"></span>
+  <button id="btnExport" title="Salvar os dados desta auditoria em um arquivo .json">Exportar dados</button>
+  <button id="btnImport" title="Carregar uma auditoria salva (.json)">Importar</button>
+  <button id="btnNew" title="Começar uma nova auditoria em branco">Nova auditoria</button>
+  <input type="file" id="fileImport" accept=".json,application/json" hidden>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-p="plano" class="active">1. Plano de auditoria</button>
+  <button data-p="checklist">2. Checklist <span class="badge" id="bChk">0/0</span></button>
+  <button data-p="conclusao">3. Conclusão</button>
+  <button data-p="anexos">4. Anexos <span class="badge" id="bAnx">0</span></button>
+  <button data-p="relatorio">5. Relatório</button>
+</nav>
+<main>
+
+<!-- ================= PLANO ================= -->
+<section class="page active" id="p-plano">
+  <div class="card">
+    <h2>1.1 Informações iniciais</h2>
+    <div class="grid">
+      <div class="c8"><label class="f">Nome do fornecedor</label><input type="text" data-k="fornecedor"></div>
+      <div class="c4"><label class="f">Classificação do risco do fornecedor</label>
+        <select data-k="risco"><option value="">—</option><option>Baixo</option><option>Médio</option><option>Alto</option></select></div>
+      <div class="c8"><label class="f">Local da auditoria (endereço)</label><input type="text" data-k="local"></div>
+      <div class="c4"><label class="f">Data da auditoria</label><input type="date" data-k="data"></div>
+      <div class="c12"><label class="f">Atividade relacionada ao SB003</label><input type="text" data-k="atividade"></div>
+      <div class="c12"><label class="f">Escopo do fornecedor</label>
+        <div class="chips" id="escopo"></div>
+        <div class="hint" style="margin-top:6px">Define quais requisitos aparecem no checklist. Itens fora do escopo ficam excluídos da auditoria.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1.2 Informações da auditoria</h2>
+    <div class="grid">
+      <div class="c6"><label class="f">Objetivo da auditoria</label>
+        <div class="chips"><label class="chip"><input type="radio" name="objetivo" data-k="objetivo" value="Auditoria de novo fornecedor">Novo fornecedor</label>
+        <label class="chip"><input type="radio" name="objetivo" data-k="objetivo" value="Auditoria de acompanhamento">Acompanhamento</label></div></div>
+      <div class="c6"><label class="f">Método da auditoria</label>
+        <div class="chips"><label class="chip"><input type="radio" name="metodo" data-k="metodo" value="Auditoria presencial">Presencial</label>
+        <label class="chip"><input type="radio" name="metodo" data-k="metodo" value="Auditoria online">Online</label></div></div>
+      <div class="c6"><label class="f">Norma relacionada</label><input type="text" data-k="norma"></div>
+      <div class="c6"><label class="f">Cronograma e objetivos enviados ao e-mail do fornecedor?</label>
+        <div class="chips"><label class="chip"><input type="radio" name="cron" data-k="cronograma" value="Sim">Sim</label>
+        <label class="chip"><input type="radio" name="cron" data-k="cronograma" value="Não">Não</label></div></div>
+      <div class="c4"><label class="f">Alocação de mais recursos?</label>
+        <div class="chips"><label class="chip"><input type="radio" name="rec" data-k="recursos" value="Não">Não</label>
+        <label class="chip"><input type="radio" name="rec" data-k="recursos" value="Sim">Sim</label></div></div>
+      <div class="c8"><label class="f">Recursos alocados (se aplicável)</label><input type="text" data-k="recursosDesc" placeholder="Ex.: auditor específico para o processo X"></div>
+      <div class="c4"><label class="f">Arranjos logísticos?</label>
+        <div class="chips"><label class="chip"><input type="radio" name="log" data-k="logistica" value="Não">Não</label>
+        <label class="chip"><input type="radio" name="log" data-k="logistica" value="Sim">Sim</label></div></div>
+      <div class="c8"><label class="f">Arranjos logísticos (se aplicável)</label><input type="text" data-k="logisticaDesc" placeholder="Ex.: transporte até o local do fornecedor"></div>
+      <div class="c4"><label class="f">Reunião de abertura</label><input type="text" data-k="abertura" placeholder="30 min (08:00 – 08:30)"></div>
+      <div class="c4"><label class="f">Reunião de fechamento</label><input type="text" data-k="fechamento" placeholder="30 min (16:30 – 17:00)"></div>
+      <div class="c4"><label class="f">Tempo total da auditoria</label><input type="text" data-k="tempoTotal" placeholder="8 h (08:00 – 17:00, 1 h de almoço)"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1.3 Equipe de auditoria</h2>
+    <table class="edit"><thead><tr><th>Nome</th><th>Cargo</th><th>Função na auditoria</th><th></th></tr></thead><tbody id="tEquipe"></tbody></table>
+    <button class="no-print" id="addEquipe" style="margin-top:8px">+ Adicionar membro</button>
+    <div class="hint" style="margin-top:8px">Selecione apenas um Líder da Auditoria; os demais podem ser Auditor Técnico ou Observador.</div>
+  </div>
+
+  <div class="card">
+    <h2>1.4 Representantes do auditado</h2>
+    <table class="edit"><thead><tr><th>Nome</th><th>Setor / cargo</th><th>Função na auditoria</th><th></th></tr></thead><tbody id="tAuditado"></tbody></table>
+    <button id="addAuditado" style="margin-top:8px">+ Adicionar representante</button>
+  </div>
+</section>
+
+<!-- ================= CHECKLIST ================= -->
+<section class="page" id="p-checklist">
+  <div class="card">
+    <div class="toolbar">
+      <div class="grow">
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><b id="progTxt"></b><span class="hint" id="progSub"></span></div>
+        <div class="progress" id="progBar"></div>
+      </div>
+      <select id="fltStatus" style="width:auto">
+        <option value="all">Todas as questões</option><option value="pend">Pendentes</option>
+        <option value="SIM">Conformes</option><option value="NAO">Não conformes</option><option value="NA">Não se aplica</option>
+      </select>
+      <select id="fltSetor" style="width:auto"></select>
+      <input type="text" id="fltText" placeholder="Buscar artigo ou texto…" style="width:200px">
+    </div>
+    <div class="hint" id="scopeHint"></div>
+  </div>
+  <div id="qList"></div>
+</section>
+
+<!-- ================= CONCLUSAO ================= -->
+<section class="page" id="p-conclusao">
+  <div class="card">
+    <h2>4. Resultado calculado</h2>
+    <div class="stats" id="statsBox"></div>
+    <div style="margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span>Classificação:</span> <span id="verdictBox"></span>
+      <span class="hint">≥ 70% Satisfatório · 50–69% Pouco satisfatório · &lt; 50% Insatisfatório. Taxa = conformes ÷ (conformes + não conformes); itens NA não entram no cálculo.</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Oportunidades de melhoria</h2>
+    <div class="hint" style="margin-bottom:8px">Registradas à parte; não entram na taxa de conformidade.</div>
+    <table class="edit"><thead><tr><th style="width:140px">Artigo</th><th>Descrição</th><th></th></tr></thead><tbody id="tOM"></tbody></table>
+    <button id="addOM" style="margin-top:8px">+ Adicionar oportunidade</button>
+  </div>
+  <div class="card">
+    <h2>5. Observações adicionais</h2>
+    <div class="hint" style="margin-bottom:8px">Texto livre do relatório. Use “Gerar rascunho” para montar um texto inicial a partir dos dados preenchidos e depois ajuste.</div>
+    <textarea data-k="observacoes" rows="12"></textarea>
+    <div style="margin-top:8px"><button id="btnDraft">Gerar rascunho</button></div>
+  </div>
+  <div class="card">
+    <h2>Aprovação</h2>
+    <div class="grid">
+      <div class="c8"><label class="f">Relatório desenvolvido por</label><input type="text" data-k="elaboradoPor"></div>
+      <div class="c4"><label class="f">Data</label><input type="date" data-k="elaboradoData"></div>
+      <div class="c8"><label class="f">Revisado por</label><input type="text" data-k="revisadoPor"></div>
+      <div class="c4"><label class="f">Data</label><input type="date" data-k="revisadoData"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ANEXOS ================= -->
+<section class="page" id="p-anexos">
+  <div class="card">
+    <h2>6. Imagens ou fotos da auditoria</h2>
+    <div class="hint" style="margin-bottom:10px">As fotos são reduzidas automaticamente para caber no armazenamento do navegador.</div>
+    <input type="file" id="photoIn" accept="image/*" multiple>
+    <div class="photos" id="photoList" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- ================= RELATORIO ================= -->
+<section class="page" id="p-relatorio">
+  <div class="no-print toolbar">
+    <span class="grow hint" id="reportWarn"></span>
+    <button class="primary" onclick="window.print()">Imprimir / salvar PDF</button>
+  </div>
+  <div id="report"></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const CHECKLIST = [{"esc": "armazenador; distribuidor; fabricante", "hor": "08:30 – 08:40", "setor": "GQ", "art": "Art. 4º", "cap": "Capítulo II - Seção I: Requisitos Gerais do Sistema da Qualidade", "crit": "Verificar se existe um SGQ documentado e implementado", "q": "A empresa estabeleceu e mantém um sistema de qualidade para assegurar que os requisitos sejam atingidos?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "08:40 – 08:45", "setor": "GQ", "art": "Art. 4º, I", "cap": "Capítulo II - Seção I: Requisitos Gerais do Sistema da Qualidade", "crit": "Verificar se existem procedimentos documentados", "q": "A empresa estabeleceu instruções e procedimentos eficazes do sistema de qualidade de acordo com as exigências?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "08:45 – 08:50", "setor": "GQ", "art": "Art. 5º", "cap": "Capítulo II - Seção II: Responsabilidade Gerencial - Política da Qualidade", "crit": "Verificar política da qualidade documentada", "q": "A gerência executiva estabeleceu uma política da qualidade com objetivos mensuráveis e coerentes?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "08:50 – 08:55", "setor": "GQ", "art": "Art. 6º", "cap": "Capítulo II - Seção II: Responsabilidade Gerencial - Política da Qualidade", "crit": "Verificar disseminação da política", "q": "A política da qualidade é mantida em todos os níveis da organização?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "08:55 – 09:00", "setor": "GQ", "art": "Art. 8º, I", "cap": "Capítulo II - Seção II: Organização e Responsabilidades", "crit": "Verificar organograma e adequação do quadro de pessoal", "q": "A empresa possui estrutura organizacional adequada com organograma e pessoal suficiente?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "09:00 – 09:05", "setor": "GQ", "art": "Art. 8º, II", "cap": "Capítulo II - Seção II: Organização e Responsabilidades", "crit": "Verificar definição de responsabilidades", "q": "A responsabilidade, autoridade e inter-relação do pessoal estão estabelecidas com independência necessária?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "09:05 – 09:10", "setor": "GQ", "art": "Art. 9º", "cap": "Capítulo II - Seção II: Organização e Responsabilidades", "crit": "Verificar nomeação formal do representante da gerência", "q": "A gerência executiva designou um representante da gerência com autoridade e responsabilidade documentadas?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "09:10 – 09:15", "setor": "GQ", "art": "Art. 10", "cap": "Capítulo II - Seção II: Revisão Gerencial", "crit": "Verificar periodicidade das revisões gerenciais", "q": "A gerência executiva avalia a adequação e efetividade do sistema de qualidade em intervalos definidos?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "09:15 – 09:20", "setor": "GQ", "art": "Art. 11", "cap": "Capítulo II - Seção II: Revisão Gerencial", "crit": "Verificar procedimentos e registros de revisão gerencial", "q": "A revisão gerencial é conduzida de acordo com procedimentos estabelecidos e os resultados são documentados?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "09:20 – 09:25", "setor": "GQ", "art": "Art. 12", "cap": "Capítulo II - Seção II: Revisão Gerencial", "crit": "Verificar itens analisados na revisão gerencial", "q": "São considerados na revisão gerencial: resultados de auditorias, informações pós-comercialização, desempenho de processo, situação das ações corretivas e preventivas?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "09:25 – 09:30", "setor": "RH", "art": "Art. 13", "cap": "Capítulo II - Seção III: Pessoal", "crit": "Verificar adequação do quadro de pessoal", "q": "A empresa conta com pessoal em número suficiente com instrução, experiência, treinamento e prática compatíveis?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "09:30 – 09:40", "setor": "RH", "art": "Art. 15, § 1º", "cap": "Capítulo II - Seção III: Pessoal", "crit": "Verificar treinamentos e competência dos instrutores", "q": "Todo pessoal é treinado adequadamente para as tarefas designadas por pessoas qualificadas?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "09:40 – 09:45", "setor": "Compras/RH", "art": "Art. 16-17", "cap": "Capítulo II - Seção III: Pessoal", "crit": "Verificar qualificação de consultores", "q": "Consultores contratados possuem qualificações suficientes e são controlados conforme requisitos ?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "09:45 – 09:55", "setor": "Compras/GQ", "art": "Art. 21", "cap": "Capítulo II - Seção V: Controles de Compras", "crit": "Verificar controle de produtos terceirizados", "q": "A empresa estabeleceu procedimentos para assegurar conformidade na aquisição de componentes, materiais e produtos terceirizados?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "09:55 – 10:00", "setor": "Compras/GQ", "art": "Art. 22", "cap": "Capítulo II - Seção V: Controles de Compras", "crit": "Verificar critérios de qualificação de fornecedores", "q": "Foram estabelecidos critérios para avaliação de fornecedores conforme impacto na qualidade?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "10:00 – 10:05", "setor": "Compras/GQ", "art": "Art. 23", "cap": "Capítulo II - Seção V: Controles de Compras", "crit": "Verificar processo de avaliação e registros", "q": "A empresa avalia e seleciona fornecedores mantendo registro de fornecedores aprovados?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "10:05 – 10:10", "setor": "Compras/GQ", "art": "Art. 24", "cap": "Capítulo II - Seção V: Controles de Compras", "crit": "Verificar acordos de notificação de mudanças", "q": "Existe acordo documentado para que fornecedores notifiquem alterações no produto ou serviço?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "10:10 – 10:15", "setor": "Compras/GQ", "art": "Art. 25", "cap": "Capítulo II - Seção V: Controles de Compras", "crit": "Verificar registros de compras", "q": "São mantidos registros de pedidos de compras com especificações claras e requisitos de qualidade?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "10:15 – 10:20", "setor": "Compras/GQ", "art": "Art. 26-27", "cap": "Capítulo II - Seção V: Controles de Compras", "crit": "Verificar aprovação de documentos de compra", "q": "Os documentos de compras são revisados e aprovados antes da sua liberação? Inclui data e assinatura?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "10:20 – 10:30", "setor": "GQ", "art": "Art. 28", "cap": "Capítulo III - Seção I: Controle de Documentos", "crit": "Verificar procedimento de controle de documentos", "q": "A empresa estabeleceu procedimentos de controle de documentos para assegurar que estejam corretos e adequados?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "10:30 – 10:35", "setor": "GQ", "art": "Art. 29", "cap": "Capítulo III - Seção I: Controle de Documentos", "crit": "Verificar processo de aprovação de documentos", "q": "Pessoas designadas avaliam e aprovam documentos com data e assinatura documentadas?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "10:35 – 10:40", "setor": "GQ", "art": "Art. 30", "cap": "Capítulo III - Seção I: Controle de Documentos", "crit": "Verificar disponibilidade e atualização de documentos", "q": "Todos os documentos estão atualizados e disponíveis nos locais de aplicação?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "10:40 – 10:45", "setor": "GQ", "art": "Art. 31", "cap": "Capítulo III - Seção I: Controle de Documentos", "crit": "Verificar controle de alterações", "q": "Alterações de documentos são avaliadas e aprovadas por pessoas de nível equivalente às que fizeram a aprovação original?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "10:45 – 10:50", "setor": "GQ", "art": "Art. 32", "cap": "Capítulo III - Seção I: Controle de Documentos", "crit": "Verificar registros de alteração", "q": "São mantidos registros de alteração incluindo descrição, documentos alterados, responsável, datas de aprovação e vigência?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "10:50 – 10:55", "setor": "GQ", "art": "Art. 33", "cap": "Capítulo III - Seção I: Controle de Documentos", "crit": "Verificar lista mestre de documentos", "q": "É mantida relação de documentos vigentes identificando a situação atual?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "10:55 – 11:00", "setor": "GQ", "art": "Art. 34-35", "cap": "Capítulo III - Seção I: Controle de Documentos", "crit": "Verificar proteção e backup de documentos", "q": "Documentos e registros são legíveis, protegidos contra danos e possuem backup quando eletrônicos?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "11:00 – 11:05", "setor": "GQ", "art": "Art. 37", "cap": "Capítulo III - Seção I: Controle de Documentos", "crit": "Verificar tempo de retenção de documentos", "q": "Documentos e registros gerais são mantidos por período equivalente à vida útil do produto?"}, {"esc": "fabricante", "hor": "", "setor": "PCP/GQ", "art": "Art. 38-39", "cap": "Capítulo III - Seção II: Registro Histórico do Produto", "crit": "Verificar Ordem de Produção para demonstrar armazenamento", "q": "A empresa mantém arquivadas as ordens de produção de cada lote? Se sim, por qual período de tempo são armazenadas?"}, {"esc": "fabricante", "hor": "", "setor": "PCP", "art": "Art. 40", "cap": "Capítulo III - Seção II: Registro Histórico do Produto", "crit": "Verificar conteúdo mínimo do Ordem de produção", "q": "A Ordem de produção (ou registro histórico do produto) inclui: data de fabricação, componentes utilizados, quantidade fabricada, resultados de inspeções,  quantidade liberada, rotulagem, número de lote e liberação final?"}, {"esc": "fabricante; importador", "hor": "", "setor": "CQ", "art": "Art. 41", "cap": "Capítulo III - Seção III: Registros de Inspeções e Testes", "crit": "Verificar registros de inspeções e testes", "q": "A empresa mantém registros dos resultados das inspeções e testes realizados nos produtos?"}, {"esc": "fabricante; importador", "hor": "", "setor": "CQ", "art": "Art. 42", "cap": "Capítulo III - Seção III: Registros de Inspeções e Testes", "crit": "Verificar conteúdo dos registros", "q": "Os registros incluem critérios de aceitação, resultados, equipamento usado, data e assinatura do responsável?"}, {"esc": "fabricante", "hor": "", "setor": "Produção", "art": "Art. 64", "cap": "Capítulo V - Seção I: Controles de Processo e Produção", "crit": "Verificar controle de processos de produção", "q": "A empresa projeta, conduz, controla e monitora todos os processos de produção para assegurar conformidade?"}, {"esc": "fabricante", "hor": "", "setor": "Produção", "art": "Art. 65", "cap": "Capítulo V - Seção I: Controles de Processo e Produção", "crit": "Verificar procedimentos de controle", "q": "A empresa possui procedimentos que define como o processo é conduzido [ex: produção, montagem, embalagem] ? Os parâmetros críticos dos processos (como temperatura, tempo, pressão) são registrados e monitorados ?"}, {"esc": "armazenador; distribuidor; fabricante; importador", "hor": "11:05 – 11:15", "setor": "Operação", "art": "Art. 69", "cap": "Capítulo V - Seção I: Controles de Processo e Produção", "crit": "Verificar procedimentos de limpeza", "q": "Existem procedimentos de limpeza e sanitização adequados com programação definida?"}, {"esc": "armazenador; distribuidor; fabricante; importador", "hor": "11:15 – 11:20", "setor": "SSMT", "art": "Art. 70-71", "cap": "Capítulo V - Seção I: Controles de Processo e Produção", "crit": "Verificar condições do pessoal", "q": "A empresa possui procedimento define os requisitos de vestimenta (exemplo: EPI) adequada para o pessoal que atua em áreas onde o contato com o produto?"}, {"esc": "armazenador; distribuidor; fabricante; importador", "hor": "11:20 – 11:25", "setor": "SSMT", "art": "Art. 72", "cap": "Capítulo V - Seção I: Controles de Processo e Produção", "crit": "Verificar controle de alimentação", "q": "O consumo de alimentos e bebidas (exceto água) é limitado a locais específicos que não afetem a produção?"}, {"esc": "armazenador; distribuidor; fabricante; importador", "hor": "11:25 – 11:35", "setor": "GQ", "art": "Art. 73-74", "cap": "Capítulo V - Seção I: Controles de Processo e Produção", "crit": "Verificar controle de contaminação e pragas", "q": "Existe procedimento para o controle de pragas?"}, {"esc": "armazenador; distribuidor; fabricante; importador", "hor": "11:35 – 11:45", "setor": "Operação", "art": "Art. 75-77", "cap": "Capítulo V - Seção I: Controles de Processo e Produção", "crit": "Verificar gestão de resíduos e segurança", "q": "Existe procedimento para o destino correto dos resíduos? O fabricante assegura o cumprimento do uso de EPIs?"}, {"esc": "armazenador; distribuidor; fabricante; importador", "hor": "11:45 – 11:55", "setor": "Manutenção", "art": "Art. 78-80", "cap": "Capítulo V - Seção I: Controles de Processo e Produção", "crit": "Verificar equipamentos e manutenção", "q": "Equipamentos são adequados, com programa de manutenção documentado e registros das atividades?"}, {"esc": "fabricante; importador", "hor": "", "setor": "CQ", "art": "Art. 88", "cap": "Capítulo V - Seção III: Inspeção e Testes", "crit": "Verificar procedimentos de inspeção", "q": "Existem procedimentos de inspeção e testes para assegurar conformidade em toda a cadeia de fabricação?"}, {"esc": "fabricante; importador", "hor": "", "setor": "CQ", "art": "Art. 89", "cap": "Capítulo V - Seção III: Inspeção e Testes", "crit": "Verificar inspeção em todas as etapas", "q": "A conformidade é avaliada no recebimento, etapas intermediárias e aceitação final em documentações (registros) com assinatura e data?"}, {"esc": "fabricante; importador", "hor": "", "setor": "CQ", "art": "Art. 90-91", "cap": "Capítulo V - Seção III: Inspeção e Testes", "crit": "Verificar procedimentos de retenção", "q": "Componentes e materiais são retidos até verificação de conformidade aos requisitos estabelecidos?"}, {"esc": "fabricante; importador", "hor": "", "setor": "CQ", "art": "Art. 92", "cap": "Capítulo V - Seção III: Inspeção e Testes", "crit": "Verificar liberação de produtos acabados", "q": "Produtos acabados são liberados somente após completar atividades da ordem da produção e revisão por pessoa designada?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "11:55 – 12:00", "setor": "Manutenção/GQ", "art": "Art. 94-95", "cap": "Capítulo V - Seção IV: Equipamentos de Medição e Testes", "crit": "Verificar procedimentos de calibração", "q": "Existem procedimentos para calibração rotineira, inspeção e controle dos equipamentos de medição e testes?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "13:00 – 13:10", "setor": "Manutenção/GQ", "art": "Art. 96-97", "cap": "Capítulo V - Seção IV: Equipamentos de Medição e Testes", "crit": "Verificar execução e identificação da calibração", "q": "A calibração é executada por pessoal qualificado e os equipamentos são identificados quanto ao status de calibração?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "13:10 – 13:15", "setor": "Manutenção/GQ", "art": "Art. 98", "cap": "Capítulo V - Seção IV: Equipamentos de Medição e Testes", "crit": "Verificar padrões de calibração", "q": "A empresa mantém evidências (como certificados) que demonstram a calibração dos seus padrões ?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "13:15 – 13:20", "setor": "Manutenção/GQ", "art": "Art. 99", "cap": "Capítulo V - Seção IV: Equipamentos de Medição e Testes", "crit": "Verificar registros de calibração", "q": "São mantidos registros de calibração com datas, medições, responsável e próxima calibração?"}, {"esc": "fabricante", "hor": "", "setor": "GQ", "art": "Art. 106", "cap": "Capítulo V - Seção V: Validação", "crit": "Verificar controle de mudanças", "q": "Existe procedimento para controle de mudanças?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "13:20 – 13:30", "setor": "Operação", "art": "Art. 107", "cap": "Capítulo VI - Seção I: Manuseio", "crit": "Verificar procedimentos de manuseio", "q": "A empresa possui procedimento para controlar o manuseio interno, carregamento e descarregamento do produto, para prevenir trocas, danos ou deterioração?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "13:30 – 13:35", "setor": "Operação", "art": "Art. 108", "cap": "Capítulo VI - Seção I: Manuseio", "crit": "Verificar controle de conformidade", "q": "Existe procedimento que assegura a identificação correta dos produtos conformes e somente os aprovados sejam utilizados?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "13:35 – 13:45", "setor": "Operação", "art": "Art. 109", "cap": "Capítulo VI - Seção I: Manuseio", "crit": "Verificar controle de validade", "q": "A empresa possui procedimento para garantir o uso de FEFO nas materiais de fabricação, produtos intermediários ou produtos acabados?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "13:45 – 14:00", "setor": "Armazém", "art": "Art. 110", "cap": "Capítulo VI - Seção II: Armazenamento e Distribuição", "crit": "Verificar controle de armazenamento", "q": "A empresa possui procedimentos para identificar e controlar o produto durante todo o período de armazenamento, incluindo o uso de rótulos, paletes e prateleiras organizadas, para prevenir trocas, danos ou deterioração?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "14:00 – 14:25", "setor": "Armazém", "art": "Art. 111", "cap": "Capítulo VI - Seção II: Armazenamento e Distribuição", "crit": "Verificar condições de armazenamento", "q": "A empresa possui procedimentos para identificar e controlar o produto durante todo o período de armazenamento, incluindo o uso de rótulos, paletes e prateleiras organizadas, para prevenir trocas, danos ou deterioração?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "14:25 – 14:35", "setor": "Expedição", "art": "Art. 112", "cap": "Capítulo VI - Seção II: Armazenamento e Distribuição", "crit": "Verificar registros de distribuição", "q": "São mantidos registros de distribuição incluindo nome/endereço do destinatário, produtos e controle de rastreabilidade?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "14:35 – 14:40", "setor": "Operação", "art": "Art. 113", "cap": "Capítulo VI - Seção III: Identificação, Rastreabilidade e Não Conformidades", "crit": "Verificar procedimentos de identificação", "q": "Existem procedimentos para identificação dos materiais em todas as etapas, do recebimento à expedição, de forma a evitar confusão e assegurar o correto atendimento dos pedidos?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "14:40 – 14:45", "setor": "Operação", "art": "Art. 114", "cap": "Capítulo VI - Seção III: Identificação, Rastreabilidade e Não Conformidades", "crit": "Verificar identificação por lote na ordem de produção e no produto", "q": "Qual procedimento define a codificação do lote? Além disso, o número de lote informado na ordem de produção é o mesmo que consta no produto final?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "14:45 – 14:55", "setor": "Operação", "art": "Art. 115", "cap": "Capítulo VI - Seção III: Identificação, Rastreabilidade e Não Conformidades", "crit": "Verificar controle de não conformidades", "q": "Produtos não conformes são identificados, documentados, segregados para evitar uso inadvertido?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "14:55 – 15:00", "setor": "GQ", "art": "Art. 116", "cap": "Capítulo VI - Seção III: Identificação, Rastreabilidade e Não Conformidades", "crit": "Verificar processo de avaliação", "q": "A avaliação de não conformidades inclui investigação e notificação de pessoas/organizações envolvidas?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "15:00 – 15:05", "setor": "GQ", "art": "Art. 117-118", "cap": "Capítulo VI - Seção III: Identificação, Rastreabilidade e Não Conformidades", "crit": "Verificar responsabilidades para disposição", "q": "Estão definidas responsabilidade e autoridade para revisão e disposição de produtos não conformes?"}, {"esc": "fabricante", "hor": "", "setor": "Produção", "art": "Art. 119", "cap": "Capítulo VI - Seção III: Identificação, Rastreabilidade e Não Conformidades", "crit": "Verificar controle de retrabalho", "q": "Existem procedimentos para retrabalho, reinspeção e reavaliação com registros das atividades?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "15:05 – 15:10", "setor": "GQ", "art": "Art. 120, I-II", "cap": "Capítulo VII - Seção I: Ações Corretivas e Preventivas", "crit": "Verificar procedimentos de análise", "q": "Existem procedimentos para auditorias e para registro de não conformidades?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "15:10 – 15:20", "setor": "GQ", "art": "Art. 120, III-IV", "cap": "Capítulo VII - Seção I: Ações Corretivas e Preventivas", "crit": "Verificar implementação de ações corretivas", "q": "As ações corretivas são identificadas, executadas e verificadas ?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "15:20 – 15:25", "setor": "GQ", "art": "Art. 120, VI", "cap": "Capítulo VII - Seção I: Ações Corretivas e Preventivas", "crit": "Verificar comunicação de problemas", "q": "Há em procedimento que as informações sobre problemas de qualidade são disseminadas aos envolvidos da produção?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "15:25 – 15:35", "setor": "GQ", "art": "Art. 120, VIII", "cap": "Capítulo VII - Seção I: Ações Corretivas e Preventivas", "crit": "Verificar procedimentos de recall", "q": "A empresa possui um procedimento definido para o tratamento de não conformidades em produtos já distribuídos ao cliente, incluindo a notificação aos clientes e a execução de recolhimento (recall), quando necessário?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "15:35 – 15:45", "setor": "GQ", "art": "Art. 121", "cap": "Capítulo VII - Seção II: Gerenciamento de Reclamações", "crit": "Verificar procedimentos de reclamações", "q": "Existem procedimentos para receber, examinar, avaliar, investigar e arquivar reclamações?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "15:45 – 15:50", "setor": "GQ", "art": "Art. 122", "cap": "Capítulo VII - Seção III: Auditoria da Qualidade", "crit": "Verificar realização de auditorias internas", "q": "São realizadas auditorias de qualidade?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "15:50 – 15:55", "setor": "GQ", "art": "Art. 123", "cap": "Capítulo VII - Seção III: Auditoria da Qualidade", "crit": "Verificar independência dos auditores", "q": "Auditorias são conduzidas por pessoas treinadas sem responsabilidade direta nas matérias auditadas?"}, {"esc": "armazenador; distribuidor; fabricante", "hor": "15:55 – 16:00", "setor": "GQ", "art": "Art. 124", "cap": "Capítulo VII - Seção III: Auditoria da Qualidade", "crit": "Verificar comunicação de não conformidades", "q": "Responsáveis pelas áreas auditadas são notificados sobre não conformidades identificadas?"}, {"esc": "fabricante; importador", "hor": "", "setor": "GQ/PCP", "art": "Art. 131", "cap": "Capítulo IX: Técnicas Estatísticas", "crit": "Verificar identificação de técnicas estatísticas", "q": "Existem procedimentos para identificar técnicas estatísticas válidas para verificar desempenho do sistema e capacidade do processo?"}, {"esc": "fabricante; importador", "hor": "", "setor": "CQ", "art": "Art. 132", "cap": "Capítulo IX: Técnicas Estatísticas", "crit": "Verificar planos de amostragem", "q": "Planos de amostragem são formalizados por escrito e baseados em lógica estatística válida?"}, {"esc": "fabricante; importador", "hor": "", "setor": "CQ", "art": "Art. 133", "cap": "Capítulo IX: Técnicas Estatísticas", "crit": "Verificar adequação e revisão de amostragem", "q": "Existem procedimentos para assegurar adequação dos métodos de amostragem e revisão regular?"}];
+const SCOPES = ['fabricante','importador','distribuidor','armazenador'];
+const KEY = 'auditoria-fornecedor-ge080-v1';
+const FUN_EQ = ['Líder da Auditoria','Auditor Técnico','Observador'];
+const FUN_AU = ['Representante do Auditado','Acompanhante Setorial'];
+
+function blank(){
+  return {fornecedor:'',risco:'',local:'',data:'',atividade:'',escopo:[],
+    objetivo:'',metodo:'',norma:'RDC 665/2022 (ANVISA)',cronograma:'',recursos:'',recursosDesc:'',logistica:'',logisticaDesc:'',
+    abertura:'',fechamento:'',tempoTotal:'',
+    equipe:[{nome:'',cargo:'',funcao:'Líder da Auditoria'}], auditado:[{nome:'',cargo:'',funcao:'Representante do Auditado'}],
+    respostas:{}, oms:[], observacoes:'', elaboradoPor:'',elaboradoData:'',revisadoPor:'',revisadoData:'', fotos:[]};
+}
+let S = load();
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s) return Object.assign(blank(),s);}catch(e){} return blank(); }
+let saveT;
+function save(){
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); $('#saved').textContent='Salvo '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+    catch(e){ toast('Armazenamento do navegador cheio. Exporte os dados ou remova fotos.'); }
+  },300);
+  refreshBadges();
+}
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+const R = i => S.respostas[i] || (S.respostas[i]={r:'',ev:'',an:'',aud:'',hor:CHECKLIST[i].hor,setor:CHECKLIST[i].setor});
+const val = i => (S.respostas[i]||{}).r||'';
+
+/* ---------- scope ---------- */
+function inScope(q){
+  if(!S.escopo.length) return true;
+  const e=q.esc.toLowerCase();
+  return S.escopo.some(s=>e.includes(s));
+}
+function scopedIdx(){ return CHECKLIST.map((q,i)=>i).filter(i=>inScope(CHECKLIST[i])); }
+
+/* ---------- stats ---------- */
+function stats(){
+  const idx=scopedIdx(); let sim=0,nao=0,na=0;
+  idx.forEach(i=>{const v=val(i); if(v==='SIM')sim++; else if(v==='NAO')nao++; else if(v==='NA')na++;});
+  const aval=sim+nao, taxa=aval?sim/aval:null;
+  let cls=null; if(taxa!==null) cls = taxa>=.7?['SATISFATÓRIO','s']:taxa>=.5?['POUCO SATISFATÓRIO','p']:['INSATISFATÓRIO','i'];
+  return {total:idx.length,sim,nao,na,aval,pend:idx.length-sim-nao-na,taxa,cls,idx};
+}
+const pct = t => t===null?'—':(Math.round(t*1000)/10).toLocaleString('pt-BR')+'%';
+
+/* ---------- generic field binding ---------- */
+function bindFields(){
+  $$('[data-k]').forEach(el=>{
+    const k=el.dataset.k;
+    if(el.type==='radio'){ el.checked = S[k]===el.value; el.addEventListener('change',()=>{S[k]=el.value;save();}); }
+    else { el.value=S[k]??''; el.addEventListener('input',()=>{S[k]=el.value;save();}); }
+  });
+}
+
+/* ---------- plano ---------- */
+function renderEscopo(){
+  $('#escopo').innerHTML = SCOPES.map(s=>`<label class="chip"><input type="checkbox" value="${s}" ${S.escopo.includes(s)?'checked':''}>${s[0].toUpperCase()+s.slice(1)}</label>`).join('');
+  $$('#escopo input').forEach(c=>c.addEventListener('change',()=>{
+    S.escopo=$$('#escopo input:checked').map(x=>x.value); save(); renderChecklist();
+  }));
+}
+function renderPeople(tb,arr,opts){
+  const body=$(tb);
+  body.innerHTML = S[arr].map((p,i)=>`<tr>
+    <td><input type="text" data-i="${i}" data-f="nome" value="${esc(p.nome)}"></td>
+    <td><input type="text" data-i="${i}" data-f="cargo" value="${esc(p.cargo)}"></td>
+    <td><select data-i="${i}" data-f="funcao">${opts.map(o=>`<option ${o===p.funcao?'selected':''}>${o}</option>`).join('')}</select></td>
+    <td><button class="ghost danger" data-del="${i}" title="Remover">✕</button></td></tr>`).join('');
+  body.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('input',()=>{S[arr][el.dataset.i][el.dataset.f]=el.value;save();}));
+  body.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{S[arr].splice(b.dataset.del,1);save();renderPeople(tb,arr,opts);}));
+}
+$('#addEquipe').onclick=()=>{S.equipe.push({nome:'',cargo:'',funcao:'Auditor Técnico'});save();renderPeople('#tEquipe','equipe',FUN_EQ);};
+$('#addAuditado').onclick=()=>{S.auditado.push({nome:'',cargo:'',funcao:'Acompanhante Setorial'});save();renderPeople('#tAuditado','auditado',FUN_AU);};
+
+/* ---------- checklist ---------- */
+function renderSetorFilter(){
+  const set=[...new Set(CHECKLIST.map(q=>q.setor).filter(Boolean))].sort();
+  $('#fltSetor').innerHTML='<option value="">Todos os setores</option>'+set.map(s=>`<option>${esc(s)}</option>`).join('');
+}
+function renderChecklist(){
+  const fs=$('#fltStatus').value, fset=$('#fltSetor').value, ft=$('#fltText').value.trim().toLowerCase();
+  const idx=scopedIdx().filter(i=>{
+    const q=CHECKLIST[i], v=val(i);
+    if(fs==='pend'&&v) return false; if(['SIM','NAO','NA'].includes(fs)&&v!==fs) return false;
+    if(fset&&q.setor!==fset) return false;
+    if(ft&&!(q.art+' '+q.q+' '+q.crit+' '+q.cap).toLowerCase().includes(ft)) return false;
+    return true;
+  });
+  const excl=CHECKLIST.length-scopedIdx().length;
+  $('#scopeHint').textContent = S.escopo.length
+    ? `Escopo: ${S.escopo.join(', ')} — ${scopedIdx().length} requisitos no escopo, ${excl} excluídos.`
+    : 'Nenhum escopo selecionado no Plano: mostrando todos os requisitos. Selecione o escopo do fornecedor para filtrar.';
+  let html='', cap='';
+  idx.forEach(i=>{
+    const q=CHECKLIST[i], a=R(i);
+    if(q.cap!==cap){ cap=q.cap;
+      const ci=scopedIdx().filter(j=>CHECKLIST[j].cap===cap), done=ci.filter(j=>val(j)).length;
+      html+=`<div class="chapter"><span>${esc(cap)}</span><span class="hint">${done}/${ci.length}</span></div>`; }
+    html+=`<div class="q ${a.r}" data-i="${i}">
+      <div class="meta"><span class="tag">${esc(q.art)}</span><span>Setor: <b>${esc(a.setor||'—')}</b></span>${a.hor?`<span>· ${esc(a.hor)}</span>`:''}${a.aud?`<span>· Auditor: ${esc(a.aud)}</span>`:''}</div>
+      <div class="crit">${esc(q.crit)}</div>
+      <div class="text">${esc(q.q)}</div>
+      <div class="row">
+        <div class="answer">${['SIM','NAO','NA'].map(o=>`<button class="${o} ${a.r===o?'on':''}" data-r="${o}">${o==='NAO'?'NÃO':o}</button>`).join('')}</div>
+        <div><label class="f">Evidência</label><textarea rows="2" data-f="ev" placeholder="Código - título - revisão - data de aprovação">${esc(a.ev)}</textarea></div>
+        <div><label class="f">Anotações</label><textarea rows="2" data-f="an">${esc(a.an)}</textarea></div>
+      </div>
+      <details class="sub-d" style="margin-top:6px"><summary class="hint" style="cursor:pointer">Auditor, horário e setor</summary>
+        <div class="sub"><input type="text" data-f="aud" placeholder="Auditor" value="${esc(a.aud)}"><input type="text" data-f="hor" placeholder="Horário" value="${esc(a.hor)}"><input type="text" data-f="setor" placeholder="Setor alvo" value="${esc(a.setor)}"></div>
+      </details>
+    </div>`;
+  });
+  $('#qList').innerHTML = html || '<div class="card empty">Nenhuma questão corresponde ao filtro.</div>';
+  refreshBadges();
+}
+$('#qList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-r]'); if(!b) return;
+  const card=b.closest('.q'), i=+card.dataset.i, a=R(i);
+  a.r = a.r===b.dataset.r ? '' : b.dataset.r;
+  card.className='q '+a.r;
+  card.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x.dataset.r===a.r));
+  save();
+});
+$('#qList').addEventListener('input',e=>{
+  const f=e.target.dataset.f; if(!f) return;
+  R(+e.target.closest('.q').dataset.i)[f]=e.target.value; save();
+});
+['#fltStatus','#fltSetor'].forEach(s=>$(s).addEventListener('change',renderChecklist));
+$('#fltText').addEventListener('input',renderChecklist);
+
+function refreshBadges(){
+  const s=stats(), done=s.sim+s.nao+s.na;
+  $('#bChk').textContent=`${done}/${s.total}`;
+  $('#bAnx').textContent=S.fotos.length;
+  $('#progTxt').textContent=`${done} de ${s.total} respondidas`;
+  $('#progSub').textContent=`${s.sim} conformes · ${s.nao} não conformes · ${s.na} NA · ${s.pend} pendentes`;
+  const w=n=>s.total?(n/s.total*100)+'%':'0';
+  $('#progBar').innerHTML=`<span style="width:${w(s.sim)};background:var(--ok)"></span><span style="width:${w(s.nao)};background:var(--nc)"></span><span style="width:${w(s.na)};background:#a3a9b3"></span>`;
+  // chapter counters
+  $$('.chapter').forEach(c=>{
+    const cap=c.firstElementChild.textContent, ci=s.idx.filter(j=>CHECKLIST[j].cap===cap);
+    c.lastElementChild.textContent=`${ci.filter(j=>val(j)).length}/${ci.length}`;
+  });
+}
+
+/* ---------- conclusao ---------- */
+function renderConclusao(){
+  const s=stats();
+  const box=(v,l)=>`<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  $('#statsBox').innerHTML = box(pct(s.taxa),'Taxa de conformidade')+box(s.aval,'Requisitos avaliados')+box(s.sim,'Conformidades')+box(s.nao,'Não conformidades')+box(s.na,'Não aplicáveis');
+  $('#verdictBox').innerHTML = s.cls?`<span class="verdict ${s.cls[1]}">${s.cls[0]}</span>`:'<span class="verdict n">Sem itens avaliados</span>';
+  renderOM();
+}
+function renderOM(){
+  $('#tOM').innerHTML=S.oms.map((o,i)=>`<tr><td><input type="text" data-i="${i}" data-f="art" value="${esc(o.art)}" placeholder="Art. 34-35"></td>
+    <td><textarea rows="2" data-i="${i}" data-f="txt">${esc(o.txt)}</textarea></td><td><button class="ghost danger" data-del="${i}">✕</button></td></tr>`).join('');
+  $$('#tOM [data-f]').forEach(el=>el.addEventListener('input',()=>{S.oms[el.dataset.i][el.dataset.f]=el.value;save();}));
+  $$('#tOM [data-del]').forEach(b=>b.addEventListener('click',()=>{S.oms.splice(b.dataset.del,1);save();renderOM();}));
+}
+$('#addOM').onclick=()=>{S.oms.push({art:'',txt:''});save();renderOM();};
+const fmtDate=d=>d?d.split('-').reverse().join('/'):'';
+$('#btnDraft').onclick=()=>{
+  const s=stats(); if(S.observacoes.trim() && !confirm('Substituir o texto atual pelo rascunho?')) return;
+  const ncs=s.idx.filter(i=>val(i)==='NAO');
+  let t=`Foi realizada ${(S.metodo||'auditoria').toLowerCase()} na ${S.fornecedor||'[fornecedor]'}${S.local?` (${S.local})`:''}${S.atividade?`, fornecedor de ${S.atividade.toLowerCase()}`:''}, em ${fmtDate(S.data)||'[data]'}, tendo como referência os requisitos da ${S.norma||'RDC 665/2022'} aplicáveis ao escopo ${S.escopo.join(', ')||'[escopo]'}.\n\n`;
+  t+=`Dos ${s.aval} requisitos avaliados, ${s.sim} foram considerados conformes e ${s.nao} não conformes, o que resulta em taxa de conformidade de ${pct(s.taxa)}, classificada como ${s.cls?s.cls[0].toLowerCase():'—'}. ${s.na} itens foram considerados não aplicáveis.\n`;
+  if(ncs.length){ t+=`\nNão conformidades identificadas:\n`+ncs.map((i,n)=>`${n+1}) ${CHECKLIST[i].art} – ${R(i).an||CHECKLIST[i].q}`).join('\n')+'\n'; }
+  if(S.oms.length){ t+=`\nOportunidades de melhoria (registradas à parte, não computadas na taxa de conformidade):\n`+S.oms.map((o,n)=>`${n+1}) ${o.art} – ${o.txt}`).join('\n')+'\n'; }
+  if(ncs.length) t+=`\nO fornecedor deverá apresentar plano de ação para as não conformidades, com análise de causa, ações corretivas, responsáveis e prazos. A eficácia das ações será verificada na próxima auditoria.`;
+  S.observacoes=t; $('[data-k=observacoes]').value=t; save();
+};
+
+/* ---------- anexos ---------- */
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{ const m=1280, sc=Math.min(1,m/Math.max(img.width,img.height));
+      const c=document.createElement('canvas'); c.width=img.width*sc; c.height=img.height*sc;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',.72)); };
+    img.onerror=rej; img.src=url;
+  });
+}
+$('#photoIn').addEventListener('change',async e=>{
+  for(const f of e.target.files){ try{ S.fotos.push({src:await shrink(f),cap:f.name.replace(/\.[^.]+$/,'')}); }catch(_){toast('Não foi possível ler '+f.name);} }
+  e.target.value=''; save(); renderFotos();
+});
+function renderFotos(){
+  $('#photoList').innerHTML=S.fotos.map((f,i)=>`<div class="photo"><img src="${f.src}" alt=""><div class="p"><input type="text" data-i="${i}" value="${esc(f.cap)}" placeholder="Legenda"><button class="ghost danger" data-del="${i}">✕</button></div></div>`).join('');
+  $$('#photoList input').forEach(el=>el.addEventListener('input',()=>{S.fotos[el.dataset.i].cap=el.value;save();}));
+  $$('#photoList [data-del]').forEach(b=>b.addEventListener('click',()=>{S.fotos.splice(b.dataset.del,1);save();renderFotos();}));
+  refreshBadges();
+}
+
+/* ---------- relatorio ---------- */
+const nl=s=>esc(s).replace(/\n/g,'<br>');
+const orDash=s=>s?esc(s):'<span class="pending">—</span>';
+function constat(i){
+  const q=CHECKLIST[i].q, v=val(i);
+  if(v==='SIM') return q+'\nDurante a auditoria, foi verificado que este requisito está CONFORME.';
+  if(v==='NAO') return q+'\nDurante a auditoria, foi identificada NÃO CONFORMIDADE neste requisito.';
+  if(v==='NA')  return q+'\nEste requisito foi avaliado como NÃO APLICÁVEL ao escopo da organização auditada.';
+  return null;
+}
+function chartSVG(s){
+  const W=520,H=26, tot=s.sim+s.nao+s.na||1; let x=0;
+  const seg=(n,c)=>{const w=n/tot*W; const r=n?`<rect x="${x}" y="0" width="${w}" height="${H}" fill="${c}"/>`+(w>28?`<text x="${x+w/2}" y="17" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${n}</text>`:''):''; x+=w; return r;};
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block">${seg(s.sim,'#1f7a4d')}${seg(s.nao,'#b3261e')}${seg(s.na,'#9aa1ab')}</svg>
+  <div class="chart-legend"><span><i style="background:#1f7a4d"></i>Conforme (${s.sim})</span><span><i style="background:#b3261e"></i>Não conforme (${s.nao})</span><span><i style="background:#9aa1ab"></i>Não se aplica (${s.na})</span></div>`;
+}
+function renderReport(){
+  const s=stats(), row=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`;
+  $('#reportWarn').textContent = s.pend?`Atenção: ${s.pend} requisito(s) ainda pendente(s) no checklist.`:'Checklist completo.';
+  let h=`<div class="r-head"><div><h1>Relatório de Auditoria em Fornecedor</h1><div class="hint">${esc(S.fornecedor)}${S.data?' · '+fmtDate(S.data):''}</div></div><div class="doc">GE080.F.01<br>Revisão 03</div></div>`;
+  h+=`<h2>1. Plano de auditoria</h2><h3>1.1 Informações iniciais</h3><table class="r">
+    ${row('Fornecedor',orDash(S.fornecedor))}${row('Classificação do risco',orDash(S.risco))}${row('Local da auditoria',orDash(S.local))}
+    ${row('Atividade (SB003)',orDash(S.atividade))}${row('Data da auditoria',orDash(fmtDate(S.data)))}${row('Escopo do fornecedor',orDash(S.escopo.join(', ')))}</table>
+    <h3>1.2 Informações da auditoria</h3><table class="r">
+    ${row('Objetivo',orDash(S.objetivo))}${row('Método',orDash(S.metodo))}${row('Norma relacionada',orDash(S.norma))}
+    ${row('Alocação de mais recursos',orDash([S.recursos,S.recursosDesc].filter(Boolean).join(' — ')))}
+    ${row('Arranjos logísticos',orDash([S.logistica,S.logisticaDesc].filter(Boolean).join(' — ')))}
+    ${row('Cronograma enviado ao fornecedor',orDash(S.cronograma))}
+    ${row('Reunião de abertura',orDash(S.abertura))}${row('Reunião de fechamento',orDash(S.fechamento))}${row('Tempo total',orDash(S.tempoTotal))}</table>`;
+  const ppl=(arr,c2)=>`<table class="r list"><tr><th>Nome</th><th>${c2}</th><th>Função</th><th style="width:22%">Assinatura</th></tr>${arr.filter(p=>p.nome||p.cargo).map(p=>`<tr><td>${esc(p.nome)}</td><td>${esc(p.cargo)}</td><td>${esc(p.funcao)}</td><td></td></tr>`).join('')||'<tr><td colspan="4" class="pending">Não informado</td></tr>'}</table>`;
+  h+=`<h3>1.3 Equipe de auditoria</h3>${ppl(S.equipe,'Cargo')}<h3>1.4 Representantes do auditado</h3>${ppl(S.auditado,'Setor / cargo')}`;
+
+  h+=`<h2>2. Resumo do checklist</h2><table class="r list"><tr><th>Artigo</th><th>Requisito</th><th>Setor</th><th>Situação</th></tr>`+
+    s.idx.map(i=>{const v=val(i); return `<tr><td style="white-space:nowrap">${esc(CHECKLIST[i].art)}</td><td>${esc(CHECKLIST[i].crit)}</td><td>${esc(R(i).setor)}</td><td>${stTag(v)}</td></tr>`}).join('')+`</table>`;
+
+  h+=`<h2>3. Resultado da auditoria</h2>`;
+  s.idx.forEach((i,n)=>{ const a=R(i), c=constat(i);
+    h+=`<div class="finding"><div class="ft"><span>3.${n+1} Documento de referência: ${esc(CHECKLIST[i].art)}</span>${stTag(a.r)}</div>
+      <div class="lbl">Constatação:</div><p>${c?nl(c):'<span class="pending">[PENDENTE DE AVALIAÇÃO]</span>'}</p>
+      <div class="lbl">Evidência:</div><p>${a.ev?nl(a.ev):'<span class="pending">—</span>'}</p>
+      <div class="lbl">Anotações:</div><p>${a.an?nl(a.an):'<span class="pending">—</span>'}</p></div>`;
+  });
+
+  h+=`<h2>4. Conclusão</h2><table class="r">${row('Taxa de conformidade geral',`<b>${pct(s.taxa)}</b>`)}${row('Classificação',s.cls?`<span class="verdict ${s.cls[1]}">${s.cls[0]}</span>`:'—')}
+    ${row('Total de requisitos avaliados',s.aval)}${row('Conformidades identificadas',s.sim)}${row('Não conformidades identificadas',s.nao)}${row('Itens não aplicáveis',s.na)}</table>${chartSVG(s)}`;
+  const ncs=s.idx.filter(i=>val(i)==='NAO');
+  if(ncs.length) h+=`<h3>Não conformidades</h3><table class="r list"><tr><th>Artigo</th><th>Descrição</th></tr>${ncs.map(i=>`<tr><td style="white-space:nowrap">${esc(CHECKLIST[i].art)}</td><td>${nl(R(i).an||CHECKLIST[i].q)}</td></tr>`).join('')}</table>`;
+  if(S.oms.length) h+=`<h3>Oportunidades de melhoria</h3><table class="r list"><tr><th>Artigo</th><th>Descrição</th></tr>${S.oms.map(o=>`<tr><td style="white-space:nowrap">${esc(o.art)}</td><td>${nl(o.txt)}</td></tr>`).join('')}</table>`;
+  h+=`<h2>5. Observações adicionais</h2><div class="pre">${S.observacoes?esc(S.observacoes):'<span class="pending">Sem observações.</span>'}</div>`;
+  h+=`<p class="hint" style="margin-top:14px">Certifico que uma auditoria foi realizada de acordo com os requisitos regulamentares aplicáveis nas datas acima. A auditoria foi conduzida seguindo o procedimento escrito GE080. Todas as informações obtidas durante a auditoria são confidenciais e não poderão ser divulgadas sem autorização prévia da organização auditada.</p>`;
+  h+=`<div class="sign"><div>Relatório desenvolvido por: ${esc(S.elaboradoPor)}<br>Data: ${fmtDate(S.elaboradoData)}</div><div>Revisado por: ${esc(S.revisadoPor)}<br>Data: ${fmtDate(S.revisadoData)}</div></div>`;
+  if(S.fotos.length) h+=`<h2>6. Imagens ou fotos da auditoria</h2><div class="r-photos">${S.fotos.map((f,i)=>`<figure><img src="${f.src}" alt=""><figcaption>Figura ${i+1}${f.cap?' – '+esc(f.cap):''}</figcaption></figure>`).join('')}</div>`;
+  $('#report').innerHTML=h;
+}
+function stTag(v){ return v==='SIM'?'<span class="st SIM">Conforme</span>':v==='NAO'?'<span class="st NAO">Não conforme</span>':v==='NA'?'<span class="st NA">Não se aplica</span>':'<span class="st P">Pendente</span>'; }
+
+/* ---------- tabs ---------- */
+function show(p){
+  $$('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.p===p));
+  $$('section.page').forEach(s=>s.classList.toggle('active',s.id==='p-'+p));
+  if(p==='checklist') renderChecklist();
+  if(p==='conclusao') renderConclusao();
+  if(p==='anexos') renderFotos();
+  if(p==='relatorio') renderReport();
+  window.scrollTo(0,0);
+}
+$$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.p));
+window.addEventListener('beforeprint',renderReport);
+
+/* ---------- import / export ---------- */
+$('#btnExport').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+  a.download=`auditoria_${(S.fornecedor||'fornecedor').replace(/[^\w\-]+/g,'_')}_${S.data||'sem-data'}.json`; a.click();
+};
+$('#btnImport').onclick=()=>$('#fileImport').click();
+$('#fileImport').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ S=Object.assign(blank(),JSON.parse(await f.text())); save(); init(); toast('Auditoria importada.'); }catch(_){ toast('Arquivo inválido.'); }
+  e.target.value='';
+};
+$('#btnNew').onclick=()=>{ if(!confirm('Apagar os dados atuais e começar uma nova auditoria? Exporte antes se quiser guardar.')) return; S=blank(); save(); init(); };
+
+function init(){ bindFields(); renderEscopo(); renderPeople('#tEquipe','equipe',FUN_EQ); renderPeople('#tAuditado','auditado',FUN_AU); renderSetorFilter(); renderChecklist(); show('plano'); }
+init();
+</script>
+</body>
+</html>
