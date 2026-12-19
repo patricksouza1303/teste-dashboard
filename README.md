@@ -1,13 +1,19 @@
-# Auditoria de Fornecedor (GE080.F.01)
+# 4Q-SGI — Administração
 
-Página única (`index.html`) para conduzir auditorias de fornecedor com base na RDC 665/2022 e gerar o relatório final.
+Painel de administração para auditorias internas (React + Vite).
 
-- **Plano de auditoria**: informações iniciais, escopo, equipe e representantes do auditado.
-- **Checklist**: 71 requisitos da RDC 665/2022, filtrados pelo escopo do fornecedor (fabricante, importador, distribuidor, armazenador), com resposta SIM/NÃO/NA, evidência e anotações.
-- **Conclusão**: taxa de conformidade (conformes ÷ avaliados, sem NA) e classificação (≥ 70% satisfatório, 50–69% pouco satisfatório, < 50% insatisfatório), oportunidades de melhoria e observações.
-- **Anexos**: fotos com legenda.
-- **Relatório**: documento completo pronto para imprimir ou salvar em PDF.
+- **Nova Auditoria**: Plano de Auditoria, Cronograma, Checklist, Conclusão e Relatório.
+- **Cronograma**: agenda da auditoria com pré-visualização e exportação em PDF.
+- **Relatório**: documento completo para salvar em PDF.
+- **Histórico** e **Gerenciar Auditores**.
 
-Os dados ficam salvos no navegador (localStorage). Use **Exportar dados** / **Importar** para guardar cada auditoria em `.json`.
+Os dados ficam salvos no navegador (localStorage).
 
-Basta abrir `index.html` no navegador; não há dependências.
+## Rodar localmente
+
+```bash
+npm install
+npm run dev
+```
+
+Build de produção: `npm run build` (saída em `dist/`).

@@ -1,2 +1,4 @@
-*.xlsx
-*.json
+node_modules/
+dist/
+*.local
+.env*
